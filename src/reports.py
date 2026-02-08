@@ -1,9 +1,20 @@
 import pandas as pd
 from typing import Optional
 from datetime import datetime
+import logging
+
+
+logger = logging.getLogger('reports_logger')
+file_handler = logging.FileHandler('logs/reports.log', mode='w', encoding='utf-8')
+file_formatter = logging.Formatter('%(asctime)s %(name)s %(levelname)s: %(message)s')
+file_handler.setFormatter(file_formatter)
+logger.addHandler(file_handler)
+logger.setLevel(logging.DEBUG)
+
 
 def spending_by_category(transactions: pd.DataFrame, category: str, date: Optional[str] = None) -> pd.DataFrame:
     """Функция возвращает траты по заданной категории за последние три месяца (от переданной даты)."""
+    logger.info('Вызов функции spending_by_category.')
 
     if date is None:
         end_date = datetime.now()
@@ -19,5 +30,7 @@ def spending_by_category(transactions: pd.DataFrame, category: str, date: Option
 
     category_amount_mask = (transactions['Категория'] == category) & (amount_column_float < 0)
     result = transactions[category_amount_mask]
+
+    logger.debug(f'Возвращён Data Frame с тратами по категории {category} за последние три месяца от {end_date}.')
 
     return result
