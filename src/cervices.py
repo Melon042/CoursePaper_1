@@ -1,5 +1,5 @@
 import json
-from src.utils import read_xlsx
+import pandas as pd
 import logging
 
 
@@ -11,12 +11,12 @@ logger.addHandler(file_handler)
 logger.setLevel(logging.DEBUG)
 
 
-def simple_search(query: str):
-    """Простой поиск по Excel-файлу. Принимает строку для поиска, возвращает JSON-ответ со всеми транзакциями,
-    содержащими запрос в описании или категории."""
+def simple_search(query: str, list_of_dicts: list[dict]):
+    """Простой поиск по списку словарей. Принимает строку для поиска и список словарей,
+    возвращает JSON-ответ со всеми транзакциями, содержащими запрос в описании или категории."""
     logger.info('Вызов функции simple_search.')
 
-    df = read_xlsx()
+    df = pd.DataFrame(list_of_dicts)
     query = query.lower()
 
     mask = (df["Описание"].str.lower().str.contains(query) | df["Категория"].str.lower().str.contains(query))

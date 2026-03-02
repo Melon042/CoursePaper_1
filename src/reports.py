@@ -1,6 +1,7 @@
 import pandas as pd
 from typing import Optional
 from datetime import datetime
+import json
 import logging
 
 
@@ -12,8 +13,9 @@ logger.addHandler(file_handler)
 logger.setLevel(logging.DEBUG)
 
 
-def spending_by_category(transactions: pd.DataFrame, category: str, date: Optional[str] = None) -> pd.DataFrame:
-    """Функция возвращает траты по заданной категории за последние три месяца (от переданной даты)."""
+def spending_by_category(transactions: pd.DataFrame, category: str, date: Optional[str] = None) -> str:
+    """Функция возвращает Json-ответ с тратами по заданной категории за последние три месяца
+    (от переданной даты или текущей)."""
     logger.info('Вызов функции spending_by_category.')
 
     if date is None:
@@ -29,8 +31,11 @@ def spending_by_category(transactions: pd.DataFrame, category: str, date: Option
     amount_column_float = pd.to_numeric(transactions['Сумма операции'])
 
     category_amount_mask = (transactions['Категория'] == category) & (amount_column_float < 0)
-    result = transactions[category_amount_mask]
 
-    logger.debug(f'Возвращён Data Frame с тратами по категории {category} за последние три месяца от {end_date}.')
+    result_df = transactions[category_amount_mask]
+    result_list_dict = result_df.to_dict('records')
+    result_json = json.dumps(result_list_dict, ensure_ascii=False)
 
-    return result
+    logger.debug(f'Возвращён Json-ответ с тратами по категории {category} за последние три месяца от {end_date}.')
+
+    return result_json
