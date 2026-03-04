@@ -10,11 +10,11 @@ if __name__ == "__main__":
     df = read_xlsx()
     transactions = df.to_dict("records")
 
-    main_data = main_page(datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+    main_data = main_page(datetime.now().strftime("%Y-%m-%d %H:%M:%S")) # Аргумент можно менять
 
-    search_result = simple_search("Супермаркеты", transactions)
+    search_result = simple_search("Супермаркеты", transactions) # Аргумент query можно менять
 
-    category_spending = spending_by_category(df, "Супермаркеты")
+    category_spending = spending_by_category(df, "Супермаркеты") # Аргумент category можно менять
 
     print("\nДанные главной страницы:", main_data)
     print("\nПоиск:", search_result)

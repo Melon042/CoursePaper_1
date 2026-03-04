@@ -61,15 +61,3 @@ def sample_dataframe(sample_transactions_list):
     """Фикстура: DataFrame с данными из operations.xlsx"""
 
     return pd.DataFrame(sample_transactions_list)
-
-
-# @pytest.fixture
-# def mock_currency_response():
-#     """Фикстура: мокированный API ответ курсов валют"""
-#     return {"rates": {"USD": 0.011, "EUR": 0.010}}
-#
-#
-# @pytest.fixture
-# def mock_stock_response():
-#     """Фикстура: мокированный API ответ котировок акций"""
-#     return {"Global Quote": {"05. price": "150.50"}}
