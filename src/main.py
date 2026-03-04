@@ -1,7 +1,7 @@
 from datetime import datetime
 
-from src.cervices import simple_search
 from src.reports import spending_by_category
+from src.services import simple_search
 from src.utils import read_xlsx
 from src.views import main_page
 

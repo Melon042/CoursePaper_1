@@ -10,7 +10,9 @@ import requests
 from dotenv import load_dotenv
 
 logger = logging.getLogger("utils_logger")
-file_handler = logging.FileHandler("logs/utils.log", mode="w", encoding="utf-8")
+src_dir = os.path.dirname(os.path.abspath(__file__))
+log_path = os.path.join(src_dir, "..", "logs", "utils.log")
+file_handler = logging.FileHandler(log_path, mode="w", encoding="utf-8")
 file_formatter = logging.Formatter("%(asctime)s %(name)s %(levelname)s: %(message)s")
 file_handler.setFormatter(file_formatter)
 logger.addHandler(file_handler)
@@ -39,8 +41,8 @@ def read_xlsx():
     logger.debug("Вызов функции read_xlsx.")
 
     try:
-        root = get_project_root()
-        file_path = os.path.join(root, "data", "operations.xlsx")
+        root_path = get_project_root()
+        file_path = os.path.join(root_path, "data", "operations.xlsx")
         df = pd.read_excel(file_path)
 
         logger.debug("Данные считаны, возвращён DataFrame.")
@@ -53,8 +55,8 @@ def load_user_settings_json():
     """Выгружает данные из Json-файла 'user_settings.json'"""
     logger.debug("Вызов функции load_user_settings_json.")
 
-    root = get_project_root()
-    file_path = os.path.join(root, "user_settings.json")
+    root_path = get_project_root()
+    file_path = os.path.join(root_path, "user_settings.json")
 
     with open(file_path, "r", encoding="utf-8") as file:
         logger.debug("Пользовательские настройки выгружены из файла.")
@@ -74,8 +76,8 @@ def save_report_to_file(func):
         timestamp = datetime.now().strftime("%Y_%m_%d__%H_%M_%S")
         filename = f"report_{func.__name__}_{timestamp}.json"
 
-        root = get_project_root()
-        filepath = os.path.join(root, "reports", filename)
+        root_path = get_project_root()
+        filepath = os.path.join(root_path, "reports", filename)
 
         result.to_json(filepath, orient="records", force_ascii=False)
 
@@ -112,9 +114,9 @@ def define_day_time_to_greet(datetime_str: str):
         return "Добрый вечер"
 
 
-def get_transactions_info(df) -> list[dict]:
-    """Вспомогательная функция, принимающая отфильтрованный DataFrame и возвращающая список словарей
-    с данными об операциях"""
+def get_transactions_info_card_amount_cashback(df) -> list[dict]:
+    """Вспомогательная функция, принимающая DataFrame и возвращающая список словарей
+    с данными об операциях. (Номер карты, Сумма операции, Кэшбэк)"""
     logger.debug("Вызов функции get_transactions_info.")
 
     df_selected = df[["Номер карты", "Сумма операции", "Кэшбэк"]]
@@ -123,12 +125,15 @@ def get_transactions_info(df) -> list[dict]:
     return result
 
 
-def get_top_transactions_info(df) -> list[dict]:
+def get_top_transactions_info_date_amount_category_description(df) -> list[dict]:
     """Вспомогательная функция, принимающая DataFrame и возвращающая список словарей
-    с данными о топ 5 операциях"""
+    с данными о топ 5 операциях. (Дата операции, Сумма операции, Категория, Описание)"""
     logger.debug("Вызов функции get_top_transactions_info.")
 
-    top_5_transactions = df.nlargest(5, df["Сумма операции"].abs())
+    df_copy = df.copy()
+    df_copy["Сумма операции (абсолютное значение)"] = df_copy["Сумма операции"].abs()
+
+    top_5_transactions = df_copy.nlargest(5, "Сумма операции (абсолютное значение)")
     top_5_transactions_selected = top_5_transactions[["Дата операции", "Сумма операции", "Категория", "Описание"]]
     result = top_5_transactions_selected.to_dict("records")
 

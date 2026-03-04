@@ -1,12 +1,15 @@
 import json
 import logging
+import os
 from datetime import datetime
 from typing import Optional
 
 import pandas as pd
 
 logger = logging.getLogger("reports_logger")
-file_handler = logging.FileHandler("logs/reports.log", mode="w", encoding="utf-8")
+src_dir = os.path.dirname(os.path.abspath(__file__))
+log_path = os.path.join(src_dir, "..", "logs", "reports.log")
+file_handler = logging.FileHandler(log_path, mode="w", encoding="utf-8")
 file_formatter = logging.Formatter("%(asctime)s %(name)s %(levelname)s: %(message)s")
 file_handler.setFormatter(file_formatter)
 logger.addHandler(file_handler)
